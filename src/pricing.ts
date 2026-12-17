@@ -1,6 +1,6 @@
 /**
- * Checkout pricing helper with 1 intentional deterministic bug:
- * discounts above 100% are not clamped, producing a negative invoice total.
+ * Checkout pricing helper:
+ * clamps discounts above 100% so invoice totals never go negative.
  */
 export function calculateTotal(subtotal: number, discountPct: number): number {
   if (subtotal < 0) {
@@ -10,7 +10,7 @@ export function calculateTotal(subtotal: number, discountPct: number): number {
     throw new Error("Discount percentage must be non-negative");
   }
 
-  // INTENTIONAL BUG: missing clamp when discountPct > 100
-  const discounted = subtotal - (subtotal * discountPct) / 100;
+  const clampedDiscountPct = Math.min(discountPct, 100);
+  const discounted = subtotal - (subtotal * clampedDiscountPct) / 100;
   return Number(discounted.toFixed(2));
 }
